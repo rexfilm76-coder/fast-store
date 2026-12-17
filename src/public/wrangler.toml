@@ -1,0 +1,13 @@
+
+name = "fast-store"
+main = "src/index.js"
+compatibility_date = "2026-12-17"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fast-store-db"
+database_id = "96e30d93-b577-4582-9221-f21f2d0ed759"
