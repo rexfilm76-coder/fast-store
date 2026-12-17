@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAST STORE Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial,sans-serif;padding:20px}
+main{max-width:600px;margin:60px auto;background:#111b2e;padding:25px;border-radius:15px}
+input{width:100%;padding:14px;margin:10px 0;background:#080d18;color:white;border:1px solid #334155;border-radius:8px}
+button{padding:13px;background:#0284c7;color:white;border:0;border-radius:8px;width:100%;margin-top:10px}
+#dashboard{display:none}
+.product{padding:12px;border-bottom:1px solid #334155}
+</style>
+</head>
+<body>
+<main>
+<h2>FAST STORE ADMIN</h2>
+
+<section id="login">
+<p>Login Administrator</p>
+<input id="password" type="password" placeholder="Password admin">
+<button onclick="login()">LOGIN</button>
+<p id="message"></p>
+</section>
+
+<section id="dashboard">
+<h3>Dashboard</h3>
+<p>Selamat datang, Administrator.</p>
+
+<h3>Tambah Produk</h3>
+<input id="name" placeholder="Nama produk">
+<input id="price" type="number" placeholder="Harga">
+<input id="stock" type="number" placeholder="Stok">
+<input id="description" placeholder="Deskripsi">
+<button onclick="addProduct()">SIMPAN PRODUK</button>
+
+<h3>Daftar Produk</h3>
+<div id="products"></div>
+<button onclick="logout()">LOGOUT</button>
+</section>
+</main>
+
+<script>
+async function api(path, options={}) {
+  return fetch("/api"+path, {
+    ...options,
+    credentials:"same-origin",
+    headers:{"Content-Type":"application/json",...(options.headers||{})}
+  });
+}
+
+async function login(){
+  const password=document.getElementById("password").value;
+  const result=await api("/login",{
+    method:"POST",
+    body:JSON.stringify({password})
+  });
+  const data=await result.json();
+  document.getElementById("message").textContent=data.message||data.error;
+  if(data.success) showDashboard();
+}
+
+async function showDashboard(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  await loadProducts();
+}
+
+async function loadProducts(){
+  const result=await api("/products");
+  const data=await result.json();
+  document.getElementById("products").innerHTML="";
+  data.forEach(p=>{
+    const item=document.createElement("div");
+    item.className="product";
+    item.textContent=p.name+" — Rp "+Number(p.price).toLocaleString("id-ID")+" | Stok: "+p.stock;
+    document.getElementById("products").appendChild(item);
+  });
+}
+
+async function addProduct(){
+  const result=await api("/admin/products",{
+    method:"POST",
+    body:JSON.stringify({
+      name:document.getElementById("name").value,
+      price:Number(document.getElementById("price").value),
+      stock:Number(document.getElementById("stock").value),
+      description:document.getElementById("description").value
+    })
+  });
+  const data=await result.json();
+  alert(data.success?"Produk berhasil ditambahkan":data.error);
+  if(data.success) loadProducts();
+}
+
+async function logout(){
+  await api("/logout",{method:"POST"});
+  location.reload();
+}
+
+async function checkSession(){
+  const result=await api("/me");
+  const data=await result.json();
+  if(data.authenticated) showDashboard();
+}
+checkSession();
+</script>
+</body>
+  </html>
+    
